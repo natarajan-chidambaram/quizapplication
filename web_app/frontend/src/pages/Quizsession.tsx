@@ -271,9 +271,15 @@ const Quizsession: React.FC = () => {
   // lets Results open with unanswered questions shown in the UNANSWERED tile.
   useEffect(() => {
     if (!timeUp || !attemptId) return;
+    // Per-question timer: moving on to the next question (the current one stays
+    // unanswered). Only after the last question does it open Results.
+    if (timerScope === "per_question" && currentIndex + 1 < state.totalQuestions) {
+      nextQuestion();
+      return;
+    }
     markTimerExpired();
     navigate("/results");
-  }, [timeUp, attemptId, markTimerExpired, navigate]);
+  }, [timeUp, attemptId, timerScope, currentIndex, state.totalQuestions, nextQuestion, markTimerExpired, navigate]);
 
   if (!attemptId) {
     return (
